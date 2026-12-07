@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Could You Be a Poor Baseball Owner?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: wry, clear money tool; a ballpark scoreboard that does honest arithmetic
+   IDEA: the outfield scoreboard - chalk numbers on deep grass green
+   PICTURE: a field of dots, one per lifetime of your earnings; your one dot is circled in red
+   COLOUR and TYPE: grass green dominant, chalk white support, stitch red accent; Big Shoulders Display + Inter
+   LAYOUT: green scoreboard band with inputs left and live result + dot field right; comparison rows and method below */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f0,#121412);--ink:light-dark(#1b1d1a,#ecebe4);--soft:light-dark(#5d625a,#a4a99f);--line:light-dark(#dcdad0,#2c302b);--card:light-dark(#fff,#1a1d19);--grass:#123f2c;--grass2:#1b5239;--chalk:#f3f1e7;--red:#d8332a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.num{font-family:"Big Shoulders Display",Impact,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.board{background:var(--grass);color:var(--chalk)}
+.board h1{font-size:clamp(32px,5vw,52px);font-weight:800;max-width:22ch}
+.lede{color:#c9d6cc;max-width:62ch;margin:12px 0 28px}
+.grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+form{display:grid;gap:14px;background:var(--grass2);padding:20px;border-radius:14px}
+label{display:grid;gap:6px;font-size:14px;color:#d6e2d9}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+input,select{font:16px Inter,sans-serif;height:44px;padding:0 12px;border-radius:8px;border:1px solid #3d6e56;background:#0d3022;color:var(--chalk);width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #f2c94c;outline-offset:2px}
+.money{position:relative}.money span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#9fbcab}.money input{padding-left:24px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font:500 14px Inter,sans-serif;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #3d6e56;background:transparent;color:var(--chalk);cursor:pointer}
+.chips button:hover{background:#0d3022}
+.err{color:#ffb4ae;font-size:14px;min-height:1em;margin:0}
+.result .kicker{font-size:15px;color:#c9d6cc;margin:0}
+.result .num{font-size:clamp(56px,10vw,112px);font-weight:800;color:var(--chalk)}
+.result .num em{font-style:normal;color:var(--red)}
+.sub{margin:4px 0 0;color:#d6e2d9;max-width:60ch}
+.fig{position:relative;height:clamp(220px,32vw,340px);margin-top:20px;border-radius:12px;background:#0d3022;overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;font-size:14px;color:#c9d6cc}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.tlh{margin:26px 0 0;font-size:15px;color:#c9d6cc}
+.tl{position:relative;height:150px;margin-top:6px}
+.tl svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:20px}
+.stat{border-top:3px solid var(--chalk);padding-top:8px}
+.stat .num{font-size:32px;font-weight:600}
+.stat p{margin:2px 0 0;font-size:14px;color:#c9d6cc}
+.poor{margin-top:22px;padding:16px 18px;border:2px solid var(--chalk);border-radius:12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:center}
+.poor .num{font-size:clamp(40px,6vw,64px);font-weight:800;grid-row:span 2;white-space:nowrap}
+.poor .num small{font-size:.45em;font-weight:600;margin-left:4px}
+.poor b{font-weight:600}.poor p{margin:0;color:#d6e2d9;font-size:15px}
+@media(max-width:480px){.poor{grid-template-columns:minmax(0,1fr)}.poor .num{grid-row:auto}}
+</style>
+<section class="band board">
+ <div class="wrap">
+  <h1>Could you be a poor baseball owner?</h1>
+  <p class="lede">Enter your salary and age. The page estimates what you'll earn over your whole working life, then measures it against MLB's least wealthy owner, worth an estimated $500 million. Switch the comparison to see the richest owner or all 30 combined.</p>
+  <div class="grid">
+   <form id="f" novalidate>
+    <label>Annual salary (before tax)
+     <span class="money"><span>$</span><input id="salary" inputmode="numeric" autocomplete="off" value="75,000"></span>
+    </label>
+    <div class="chips" aria-label="Salary presets">
+     <button type="button" data-s="40000">$40k</button><button type="button" data-s="75000">$75k</button><button type="button" data-s="150000">$150k</button><button type="button" data-s="1000000">$1M</button>
+    </div>
+    <div class="row2">
+     <label>Your age<input id="age" type="number" inputmode="numeric" min="14" max="100" value="35"></label>
+     <label>Retire at<input id="retire" type="number" inputmode="numeric" min="15" max="100" value="67"></label>
+    </div>
+    <div class="row2">
+     <label>Started working at<input id="start" type="number" inputmode="numeric" min="14" max="80" value="22"></label>
+     <label>Yearly raise %<input id="raise" type="number" inputmode="decimal" step="0.5" min="0" max="15" value="3"></label>
+    </div>
+    <label>Compare against
+     <select id="target">
+      <option value="0.5" selected>"Poorest" owner, ~$500M (Marlins)</option>
+      <option value="130">All MLB owners, ~$130B (midpoint)</option>
+      <option value="120">All MLB owners, ~$120B (low estimate)</option>
+      <option value="140">All MLB owners, ~$140B (high estimate)</option>
+      <option value="23">Richest single owner, ~$23B</option>
+     </select>
+    </label>
+    <p class="err" id="err" role="alert"></p>
+   </form>
+
+   <div class="result" aria-live="polite">
+    <p class="kicker" id="kicker">You'd need to live and work this many times over:</p>
+    <div class="num" id="big">—</div>
+    <p class="sub" id="sub"></p>
+    <div class="fig"><canvas id="dots" role="img" aria-label="Field of dots, one per lifetime of your earnings"></canvas></div>
+    <div class="legend"><span><i style="background:var(--red)"></i>Your whole working life</span><span><i style="background:#4f8f6f"></i>Each further dot is another lifetime like yours</span><span id="cap"></span></div>
+    <p class="tlh" id="tlh">The work it would take, drawn to scale. Your whole career is the red sliver at the end.</p>
+    <div class="tl"><svg id="tl" role="img" aria-label="Timeline of years of work needed, with your career at the end"></svg></div>
+    <div class="stats">
+     <div class="stat"><div class="num" id="life">—</div><p>Your estimated lifetime earnings</p></div>
+     <div class="stat"><div class="num" id="years">—</div><p>Years at today's salary to earn it all</p></div>
+     <div class="stat"><div class="num" id="perday">—</div><p>How long their money takes to earn your yearly salary, at a 5% return</p></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.cmp h2{font-size:clamp(28px,4vw,40px);font-weight:800}
+.cmp .note{color:var(--soft);margin:8px 0 24px;max-width:65ch}
+.rows{display:grid;gap:14px;max-width:980px}
+.r{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) minmax(0,150px);gap:14px;align-items:center}
+.r b{font-weight:600}.r small{display:block;color:var(--soft);font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:16px 0 0}
+.seg button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--grass2);color:var(--chalk)}
+.seg button:focus-visible{outline:3px solid #f2c94c;outline-offset:-3px}
+.track{height:22px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar{min-width:2px;height:100%;background:var(--grass2);border-radius:0 4px 4px 0;transition:width .5s}
+.r.me .bar{background:var(--red)}
+.val{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.r{grid-template-columns:minmax(0,1fr) auto}.track{grid-column:1/-1;grid-row:2}}
+</style>
+<section class="band cmp">
+ <div class="wrap">
+  <h2 id="cmpTitle">Your lifetime next to baseball money</h2>
+  <div class="seg" role="group" aria-label="Bar scale"><button type="button" id="mTrue" aria-pressed="true">True scale</button><button type="button" id="mLog" aria-pressed="false">Zoomed (log scale)</button></div>
+  <p class="note" id="note"></p>
+  <div class="rows" id="rows"></div>
+ </div>
+</section>
+
+<style>
+.method{border-top:1px solid var(--line)}
+.method details{max-width:75ch}
+.method summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.method p,.method li{color:var(--soft);font-size:15px}
+.method a{color:inherit}
+</style>
+<section class="band method">
+ <div class="wrap">
+  <details>
+   <summary>How this is calculated</summary>
+   <ul>
+    <li>Lifetime earnings add up every working year from the age you started to the age you retire. Past years count your salary backed off by the yearly raise, and future years grow it by the raise. All figures are before tax and not adjusted for inflation.</li>
+    <li>Owners' combined wealth is a rough estimate. Americans for Tax Fairness puts the average MLB owner at about $4.7 billion (from Forbes figures), or about $140 billion across 30 teams. Some owners are corporations counted at market value, so $120–140 billion is a fairer range.</li>
+    <li>The richest single owner is Steve Cohen of the Mets, at about $23 billion (Forbes, via Front Office Sports, January 2026).</li>
+    <li>The "poorest" owner benchmark is the Marlins' Bruce Sherman, whose net worth is estimated at about $500 million (Sportsnaut, Bleacher Report). Older estimates for the Reds' Bob Castellini were lower, around $400 million, so treat this as approximate.</li>
+    <li>The average MLB salary is $5.34 million (AP, opening day 2026). Ohtani's contract is $700 million over 10 years, much of it paid later.</li>
+    <li>Most owner wealth was made outside baseball. These are illustrations, not financial advice.</li>
+   </ul>
+  </details>
+ </div>
+</section>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const ids = ['salary','age','retire','start','raise','target'];
+const AVG = 5.34e6, OHTANI = 7e8, COHEN = 23e9, POOR = 5e8;
+const MILES = [[66e6,'the dinosaurs died out'],[2.5e6,'the first stone tools were made'],[3e5,'modern humans appeared'],[12e3,'farming began'],[4.5e3,'the pyramids were built'],[2e3,'the Roman Empire'],[150,'the National League was founded']];
+
+function money(v){
+  const a = Math.abs(v);
+  if (a >= 1e12) return '$' + (v/1e12).toFixed(1) + 'T';
+  if (a >= 1e9) return '$' + (v/1e9).toFixed(a >= 1e10 ? 0 : 1) + 'B';
+  if (a >= 1e6) return '$' + (v/1e6).toFixed(a >= 1e8 ? 0 : 1) + 'M';
+  if (a >= 1e3) return '$' + Math.round(v/1e3) + 'k';
+  return '$' + Math.round(v);
+}
+function count(n){
+  if (n >= 1e6) return (n/1e6).toFixed(n >= 1e7 ? 0 : 1) + ' million';
+  if (n >= 100) return Math.round(n).toLocaleString();
+  if (n >= 10) return n.toFixed(0);
+  return n.toFixed(1);
+}
+function readSalary(){ return Number(String($('salary').value).replace(/[^0-9.]/g,'')); }
+
+try { const s = JSON.parse(localStorage.getItem('mlb-lifetime-v2') || 'null'); if (s) ids.forEach(k => { if (s[k] != null) $(k).value = s[k]; }); } catch(e) {}
+
+let state = null;
+
+function calc(){
+  const sal = readSalary(), age = +$('age').value, ret = +$('retire').value, st = +$('start').value, g = (+$('raise').value || 0) / 100;
+  const W = +$('target').value * 1e9;
+  let msg = '';
+  if (!(sal > 0)) msg = 'Enter a salary above $0.';
+  else if (!(age >= 14 && age <= 100)) msg = 'Enter an age between 14 and 100.';
+  else if (!(st >= 14 && st <= age)) msg = 'The age you started working should be between 14 and your current age.';
+  else if (!(ret > st && ret <= 100)) msg = 'Retirement age should be after the age you started, and 100 or less.';
+  else if (!(g >= 0 && g <= 0.15)) msg = 'Use a yearly raise between 0% and 15%.';
+  $('err').textContent = msg;
+  if (msg) return;
+  let L = 0;
+  for (let y = st; y < ret; y++) L += sal * Math.pow(1 + g, y - age);
+  const n = W / L, yrs = W / sal;
+  state = { L, W, n, sal };
+  try { const o = {}; ids.forEach(k => o[k] = $(k).value); localStorage.setItem('mlb-lifetime-v2', JSON.stringify(o)); } catch(e) {}
+
+  const tv = $('target').value;
+  const who = tv === '0.5' ? "baseball's “poorest” owner" : tv === '23' ? "baseball's richest owner" : 'all 30 MLB owners combined';
+  $('kicker').textContent = 'To match ' + who + ", you'd need to live and work this many times over:";
+  $('big').innerHTML = '';
+  $('big').append(document.createTextNode(count(n)), Object.assign(document.createElement('em'), { textContent: '×' }));
+  const m = MILES.find(x => yrs >= x[0]);
+  $('sub').textContent = 'Working nonstop at ' + money(sal) + ' a year, earning ' + money(W) + ' would take about ' + count(yrs) + ' years' + (m ? '. You would have had to start before ' + m[1] + '.' : '.');
+  $('life').textContent = money(L);
+  $('years').textContent = Math.round(ret - st);
+  const d = sal / (W * 0.05) * 365;
+  $('perday').textContent = d >= 2 ? Math.round(d) + ' days' : d * 24 >= 2 ? Math.round(d * 24) + ' hours' : d * 1440 >= 2 ? Math.round(d * 1440) + ' minutes' : Math.max(1, Math.round(d * 86400)) + ' seconds';
+  state.yrs = yrs; state.career = ret - st;
+  $('cmpTitle').textContent = 'Your ' + money(L) + ' lifetime next to baseball money';
+  rows();
+  draw();
+  drawTl();
+}
+
+const TLM = [[66e6,'Dinosaurs die out'],[2.5e6,'First stone tools'],[3e5,'Modern humans'],[12e3,'Farming begins'],[4.5e3,'Pyramids built'],[2e3,'Roman Empire'],[534,'Columbus sails'],[123,'First World Series']];
+const tl = $('tl');
+function drawTl(){
+  if (!state) return;
+  const W = tl.clientWidth, H = tl.clientHeight, p = 4, Y = state.yrs, span = W - p * 2;
+  if (W < 10) return;
+  const x = t => p + (1 - t / Y) * span, by = 34, bh = 26, small = W < 520;
+  const cw = Math.min(span, Math.max(3, state.career / Y * span));
+  const startLbl = Y < 1e4 ? (Math.round(Y) > 2026 ? Math.round(Y - 2025).toLocaleString() + ' BC' : 'AD ' + Math.round(2026 - Y)) : count(Y) + ' years ago';
+  let s = '<rect x="' + p + '" y="' + by + '" width="' + span + '" height="' + bh + '" rx="4" fill="#2a6a4c"/>';
+  s += '<rect x="' + (p + span - cw) + '" y="' + (by - 4) + '" width="' + cw + '" height="' + (bh + 8) + '" rx="2" fill="#d8332a"/>';
+  s += '<text x="' + p + '" y="' + (by - 12) + '" fill="#f3f1e7" font-size="14" font-weight="600" font-family="Inter,sans-serif">Start working: ' + startLbl + '</text>';
+  s += '<text x="' + (p + span) + '" y="' + (small ? by + bh + 52 : by - 12) + '" text-anchor="end" fill="#ffb4ae" font-size="14" font-weight="600" font-family="Inter,sans-serif">Your career: ' + Math.round(state.career) + ' yrs</text>';
+  let last = -1e9;
+  TLM.filter(m => m[0] < Y * 0.97 && x(m[0]) < p + span - (small ? 60 : 110)).forEach(m => {
+    const mx = x(m[0]);
+    if (mx - last < (small ? 80 : 110)) return;
+    last = mx;
+    s += '<line x1="' + mx + '" y1="' + (by + bh) + '" x2="' + mx + '" y2="' + (by + bh + 14) + '" stroke="#c9d6cc" stroke-width="1"/>';
+    s += '<text x="' + mx + '" y="' + (by + bh + 30) + '" text-anchor="middle" fill="#c9d6cc" font-size="13" font-family="Inter,sans-serif">' + m[1] + '</text>';
+  });
+  s += '<text x="' + (p + span) + '" y="' + (by + bh + 30) + '" text-anchor="end" fill="#f3f1e7" font-size="13" font-family="Inter,sans-serif">Today</text>';
+  tl.innerHTML = s;
+  tl.setAttribute('aria-label', 'Timeline: ' + count(Y) + ' years of work needed; your ' + Math.round(state.career) + '-year career is a sliver at the end');
+}
+const ro2 = new ResizeObserver(drawTl); ro2.observe(tl);
+
+let logMode = false;
+function rows(){
+  const { L, W } = state;
+  const items = [
+   ['Your whole working life', 'estimated, before tax', L, 'me'],
+   ['One MLB season, average player', '2026 opening day', AVG],
+   ['"Poorest" MLB owner', 'Bruce Sherman, Marlins (est.)', POOR],
+   ["Ohtani's contract", '10 years, 2024–33', OHTANI],
+   ['Richest single owner', 'Steve Cohen, Mets', COHEN],
+   ['All 30 owners combined', 'midpoint estimate', 130e9]
+  ];
+  if (['120','140'].includes($('target').value)) items[5] = ['All 30 owners combined', 'your chosen estimate', W];
+  const lo = Math.log10(Math.min(L, AVG) / 10), hi = Math.log10(Math.max(W, 140e9));
+  const mx = Math.max(...items.map(i => i[2]));
+  $('note').textContent = logMode ? 'Zoomed view: each step is ten times bigger than the last, so small amounts stay visible. It makes the gaps look far smaller than they are.' : 'True scale: bar length is proportional to dollars. Bars too small to see are drawn as a thin line.';
+  $('rows').innerHTML = items.map(([t, s, v, c]) => {
+   const w = logMode ? Math.max(1, (Math.log10(v) - lo) / (hi - lo) * 100) : v / mx * 100;
+   const x = v / L;
+   const rel = c ? '' : (x >= 1 ? count(x) + ' of your lifetimes' : Math.round(x * 100) + '% of your lifetime');
+   return '<div class="r ' + (c || '') + '"><div><b>' + t + '</b><small>' + s + '</small></div><div class="track"><div class="bar" style="width:' + w.toFixed(3) + '%"></div></div><div class="val"><b>' + money(v) + '</b><small>' + rel + '</small></div></div>';
+  }).join('');
+}
+
+const cv = $('dots');
+function draw(){
+  if (!state) return;
+  const r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const Wd = Math.max(1, Math.floor(r.width)), Hd = Math.max(1, Math.floor(r.height));
+  cv.width = Wd * dpr; cv.height = Hd * dpr;
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, Wd, Hd);
+  const N = Math.max(1, Math.round(state.n)), pad = 10, aw = Wd - pad * 2, ah = Hd - pad * 2;
+  let cell = Math.sqrt(aw * ah / N);
+  let shown = N, capped = false;
+  if (cell < 1.5) { cell = 1.5; const cols0 = Math.floor(aw / cell), rows0 = Math.floor(ah / cell); shown = Math.min(N, cols0 * rows0); capped = shown < N; }
+  cell = Math.min(cell, 40);
+  const cols = Math.max(1, Math.floor(aw / cell)), dot = cell >= 4 ? cell * 0.72 : cell >= 2 ? cell - 0.5 : cell;
+  ctx.fillStyle = '#4f8f6f';
+  for (let i = 1; i < shown; i++) { const x = pad + (i % cols) * cell, y = pad + Math.floor(i / cols) * cell; ctx.fillRect(x, y, dot, dot); }
+  ctx.fillStyle = '#d8332a'; ctx.fillRect(pad, pad, Math.max(dot, 2), Math.max(dot, 2));
+  ctx.strokeStyle = '#d8332a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(pad + Math.max(dot, 2) / 2, pad + Math.max(dot, 2) / 2, Math.max(9, dot), 0, Math.PI * 2); ctx.stroke();
+  $('cap').textContent = capped ? 'Showing ' + shown.toLocaleString() + ' of ' + N.toLocaleString() + ' dots, the rest don’t fit' : N.toLocaleString() + ' dots in all';
+  cv.setAttribute('aria-label', N.toLocaleString() + ' dots, one per lifetime of your earnings; your lifetime is the circled red dot');
+}
+const ro = new ResizeObserver(draw); ro.observe(cv);
+
+$('salary').addEventListener('blur', () => { const v = readSalary(); if (v > 0) $('salary').value = Math.round(v).toLocaleString(); });
+document.querySelectorAll('.chips button').forEach(b => b.addEventListener('click', () => { $('salary').value = (+b.dataset.s).toLocaleString(); calc(); }));
+ids.forEach(k => $(k).addEventListener('input', calc));
+[['mTrue', false], ['mLog', true]].forEach(([id, v]) => $(id).addEventListener('click', () => { logMode = v; $('mTrue').setAttribute('aria-pressed', String(!v)); $('mLog').setAttribute('aria-pressed', String(v)); if (state) rows(); }));
+$('f').addEventListener('submit', e => e.preventDefault());
+calc();
+}
+</script>
+</body>
+</html>
